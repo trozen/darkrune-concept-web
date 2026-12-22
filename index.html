@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="darkrune.svg">
+<link rel="stylesheet" href="title.css?v=3">
+<link rel="stylesheet" href="menu.css?v=auto-1">
+<title>Darkrune · The chapel road</title>
+<style>
+body{margin:0;background:#101419;color:#eee;font:14px system-ui}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#help{position:fixed;bottom:4%;left:50%;transform:translateX(-50%);text-align:center;background:#101317bd;padding:.8em 1.4em;border-radius:4px;transition:opacity .6s;width:max-content;max-width:85%;pointer-events:none}
+#walk:before{content:"";display:block;width:0;height:0;margin:auto;transform:translateX(1px);border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+#walk[aria-pressed=true]:before{width:10px;height:10px;background:currentColor;border:0;transform:none}
+</style>
+<body>
+<main id="title">
+ <div id="seal">
+  <img src="darkrune.svg" alt="" width="48" height="60">
+  <h1>DARKRUNE</h1>
+  <div id="action">
+   <div id="meter" role="progressbar" aria-label="Loading scene" aria-valuenow="0"><i></i></div>
+   <button id="enter" hidden>Enter</button>
+   <div id="failure" role="alert" hidden></div>
+  </div>
+ </div>
+</main>
+<pre id="stats" hidden></pre>
+<div id="hud" hidden>
+ <template id="speaker">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M3 9h4l5-4v14l-5-4H3z"/>
+   <path class="waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 5.5a9 9 0 0 1 0 13"/>
+   <path class="cross" d="m16 10 5 5m0-5-5 5"/>
+  </svg>
+ </template>
+ <div id="toolbar" role="group" aria-label="Playback and options">
+  <button id="walk"></button>
+  <button id="mute"></button>
+  <button id="options" aria-label="Options" aria-controls="panel" aria-expanded="false"></button>
+ </div>
+ <section id="panel" aria-label="Options" hidden>
+  <button id="return">Return to viewpoint</button>
+  <div id="levels">
+   <div>
+    <button id="muteMusic"></button>
+    <label for="music">Music</label>
+    <input id="music" data-src="./assets/frost-on-the-lyre.mp3" type="range" value="0" disabled>
+   </div>
+   <div>
+    <button id="muteAmbient"></button>
+    <label for="ambient">Ambience</label>
+    <input id="ambient" type="range" value="0">
+   </div>
+  </div>
+  <label class="setting">Graphics
+   <select id="quality">
+    <option value="auto">Auto</option>
+    <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+    <option value="custom" disabled>Custom</option>
+   </select>
+  </label>
+  <details id="advanced">
+   <summary>Advanced graphics</summary>
+   <label class="setting">Render scale
+    <select id="scale"><option value="100">100%</option><option value="85">85%</option><option value="70">70%</option></select>
+   </label>
+   <label class="setting">MSAA
+    <select id="aa"><option value="4">4×</option><option value="2">2×</option><option value="0">Off</option></select>
+   </label>
+   <label class="setting">Vegetation
+    <select id="vegetation"><option value="0">High</option><option value="1">Medium</option><option value="2">Low</option></select>
+   </label>
+   <label class="setting">Shadows
+    <select id="shadow"><option>4096</option><option>2048</option><option>1024</option></select>
+   </label>
+  </details>
+  <label id="performanceOption">Show performance<input type="checkbox" id="showStats" autocomplete="off"></label>
+  <button id="fullscreen">Fullscreen</button>
+  <details id="controls">
+   <summary>Controls</summary>
+   <dl>
+    <dt>Move</dt><dd>W A S D</dd>
+    <dt>Hurry</dt><dd>Shift</dd>
+    <dt>Look around</dt><dd>Drag</dd>
+    <dt>Lock mouse</dt><dd>Double-click</dd>
+    <dt>Release mouse</dt><dd>Esc</dd>
+    <dt>Pause motion</dt><dd>P</dd>
+    <dt>Return</dt><dd>R</dd>
+    <dt>Ambience</dt><dd>B</dd>
+   </dl>
+  </details>
+ </section>
+</div>
+<div id="help">Preparing the chapel road…</div>
+<script type="module">
+const title=document.querySelector('#title')
+if(new URLSearchParams(location.search).has('check'))title.remove()
+const status=document.querySelector('#help')
+function failed(error){
+ const message=error?.message||error?.target?.src||String(error)
+ status.style.opacity=1
+ status.textContent='Scene failed to load — '+message
+ if(title.isConnected){
+  document.querySelector('#meter').hidden=true
+  const failure=document.querySelector('#failure')
+  failure.hidden=false
+  failure.textContent='The scene could not load. Check your connection and WebGL 2 support.'
+  const retry=document.querySelector('#enter')
+  retry.textContent='Retry'
+  retry.hidden=false
+  retry.onclick=()=>location.reload()
+ }
+ console.error(error)
+}
+try{
+ await import('./main.js?v=resize-86')
+}catch(error){
+ failed(error)
+}
+</script>
+</body></html>
